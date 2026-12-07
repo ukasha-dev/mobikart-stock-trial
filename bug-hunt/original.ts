@@ -1,3 +1,5 @@
+// @ts-nocheck: kept exactly as the brief gave it. Under strict TypeScript, `onHand[phone.warehouse] += 1`
+// is flagged "possibly undefined": the same unknown-warehouse NaN bug noted in ANSWERS.md.
 // The code exactly as given in the brief (Part 2). Do not fix it here: the tests prove the bugs against it.
 type PhoneStatus = "in_stock" | "reserved" | "sold" | "returned";
 type Phone = {
