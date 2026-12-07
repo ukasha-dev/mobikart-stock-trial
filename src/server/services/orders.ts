@@ -36,11 +36,11 @@ export async function placeOrder(
         .for("update", { skipLocked: true });
       if (!phone) continue; // another buyer took the last one here meanwhile; try the next warehouse
 
-      await setPhoneStatus(tx, phone.id, "in_stock", "reserved");
       const [order] = await tx
         .insert(orders)
         .values({ ...input, warehouseId, phoneId: phone.id })
         .returning({ id: orders.id });
+      await setPhoneStatus(tx, phone.id, "in_stock", "reserved");
       return { orderId: order!.id, phoneId: phone.id, warehouseId };
     }
     throw new DomainError("out_of_stock", "Sorry, this phone is out of stock");
@@ -66,16 +66,19 @@ export async function packOrder(db: Db, actor: string, orderId: number, rawImei:
       .for("update", { of: phones });
     if (!found) throw new DomainError("not_found", `No phone with IMEI ${imei}`);
 
-    if (found.id === order.phoneId) {
-      await setPhoneStatus(tx, found.id, "reserved", "packed");
-    } else {
+    const isHeldPhone = found.id === order.phoneId;
+    if (!isHeldPhone) {
       if (found.skuId !== order.skuId) throw new DomainError("wrong_phone", "That phone is a different model, variant or colour");
       if (found.warehouseId !== order.warehouseId) throw new DomainError("wrong_phone", "That phone is in a different warehouse");
       if (found.status !== "in_stock") throw new DomainError("wrong_phone", `That phone is not available (it is ${found.status.replace(/_/g, " ")})`);
+    }
+    await tx.update(orders).set({ status: "packed", phoneId: found.id }).where(eq(orders.id, orderId));
+    if (isHeldPhone) {
+      await setPhoneStatus(tx, found.id, "reserved", "packed");
+    } else {
       await setPhoneStatus(tx, order.phoneId, "reserved", "in_stock"); // release the phone that was held
       await setPhoneStatus(tx, found.id, "in_stock", "packed");
     }
-    await tx.update(orders).set({ status: "packed", phoneId: found.id }).where(eq(orders.id, orderId));
     return { phoneId: found.id };
   });
 }
@@ -98,8 +101,9 @@ export async function moveOrder(db: Db, actor: string, orderId: number, to: Orde
     assertMove(order.status, to);
     const phoneMove = PHONE_MOVE[`${order.status}>${to}`];
     if (!phoneMove) throw new DomainError("invalid_transition", `Use packing to move an order to ${to}`);
-    await setPhoneStatus(tx, order.phoneId, ...phoneMove);
+    // Order first, then the phone, so the history reads cause then effect.
     await tx.update(orders).set({ status: to }).where(eq(orders.id, orderId));
+    await setPhoneStatus(tx, order.phoneId, ...phoneMove);
   });
 }
 
