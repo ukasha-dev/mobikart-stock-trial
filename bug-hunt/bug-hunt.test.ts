@@ -79,3 +79,33 @@ describe("original code (each scenario must fail)", () => {
 describe("fixed code (each scenario must pass)", () => {
   scenarios(fixed, it);
 });
+
+describe("fixed code: behaviour added by the fix", () => {
+  const phone = () => ({ imei: "490154203237518", status: "in_stock" as const, orderId: null as string | null, warehouse: "Karachi" });
+  beforeEach(() => fixed.resetForTests());
+
+  it("a returned phone is on hand but not for sale until it is put back in stock", () => {
+    const a = phone();
+    fixed.receive(a);
+    fixed.reserve(a, "o1");
+    fixed.deliver(a);
+    fixed.customerReturn(a);
+    expect(fixed.getOnHand("Karachi")).toBe(1);
+    expect(fixed.getAvailable("Karachi")).toBe(0);
+    fixed.backInStock(a);
+    expect(fixed.getAvailable("Karachi")).toBe(1);
+  });
+
+  it("cancelling a reservation puts the phone back on sale and frees it for another order", () => {
+    const a = phone();
+    fixed.receive(a);
+    fixed.reserve(a, "o1");
+    fixed.release(a);
+    expect(fixed.getAvailable("Karachi")).toBe(1);
+    expect(() => fixed.reserve(a, "o2")).not.toThrow();
+  });
+
+  it("refuses an unknown warehouse instead of producing NaN", () => {
+    expect(() => fixed.receive({ ...phone(), warehouse: "Quetta" })).toThrow("Unknown warehouse");
+  });
+});
