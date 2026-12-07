@@ -1,3 +1,4 @@
+import { Count } from "@/app/components/Count";
 import { getDb } from "@/server/db/client";
 import { getStockLevels } from "@/server/queries";
 
@@ -6,34 +7,36 @@ export default async function StockPage() {
   return (
     <>
       <h1>Stock</h1>
-      <p>
-        Counted live from the phone records. <b>On hand</b> = physically in the warehouse. <b>Held</b> = reserved or packed for an
-        order. <b>Available</b> = can be sold now. <b>Awaiting inspection</b> = returned, not yet checked.
+      <p className="intro">
+        Counted live from the phone records. Held means reserved or packed for an order; awaiting inspection means returned and not
+        yet checked. Only available phones can be sold.
       </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Product</th>
-            <th>Warehouse</th>
-            <th>On hand</th>
-            <th>Held</th>
-            <th>Available</th>
-            <th>Awaiting inspection</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={`${r.skuId}-${r.warehouseId}`}>
-              <td>{r.label}</td>
-              <td>{r.warehouse}</td>
-              <td>{r.onHand}</td>
-              <td>{r.held}</td>
-              <td>{r.available}</td>
-              <td>{r.awaitingInspection}</td>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Warehouse</th>
+              <th className="num">On hand</th>
+              <th className="num">Held</th>
+              <th className="num">Awaiting inspection</th>
+              <th className="num">Available</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={`${r.skuId}-${r.warehouseId}`}>
+                <td>{r.label}</td>
+                <td>{r.warehouse}</td>
+                <Count n={r.onHand} />
+                <Count n={r.held} />
+                <Count n={r.awaitingInspection} />
+                <Count n={r.available} strong />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

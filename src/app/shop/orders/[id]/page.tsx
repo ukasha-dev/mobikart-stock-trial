@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ShopHeader } from "@/app/components/ShopHeader";
 import { getDb } from "@/server/db/client";
 import { getOrderDetail } from "@/server/queries";
 
@@ -9,14 +10,20 @@ export default async function OrderConfirmation({ params }: { params: Promise<{ 
   const order = await getOrderDetail(getDb(), id);
   if (!order) notFound();
   return (
-    <main>
-      <h1>Thank you, {order.customerName}</h1>
-      <p>
-        Order #{order.id}: {order.label}. Status: {order.status}.
-      </p>
-      <p>
-        <Link href="/">Back to the shop</Link>
-      </p>
-    </main>
+    <>
+      <ShopHeader />
+      <main className="page shop-page">
+        <h1>Order placed</h1>
+        <div className="confirmation">
+          <p>
+            Thanks, {order.customerName}. Your order number is <strong>#{order.id}</strong>.
+          </p>
+          <p style={{ margin: 0 }}>
+            {order.label}, delivering to {order.city}. We will call {order.customerPhone} before the courier arrives.
+          </p>
+        </div>
+        <Link href="/">Continue shopping</Link>
+      </main>
+    </>
   );
 }

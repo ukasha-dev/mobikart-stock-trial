@@ -13,7 +13,7 @@ const SKU_JOINS = sql`join variants v on v.id = s.variant_id join products p on 
 
 export type SkuOption = { skuId: number; label: string };
 export async function listSkuOptions(db: Db): Promise<SkuOption[]> {
-  return run(db, sql`select s.id as "skuId", ${SKU_LABEL} as label from skus s ${SKU_JOINS} order by label`);
+  return run(db, sql`select s.id as "skuId", ${SKU_LABEL} as label from skus s ${SKU_JOINS} order by p.brand, p.name, v.ram_gb, v.storage_gb, s.colour`);
 }
 
 export async function listWarehouses(db: Db): Promise<{ id: number; name: string }[]> {
@@ -36,7 +36,7 @@ export async function getStockLevels(db: Db): Promise<StockRow[]> {
     sql`select sl.sku_id as "skuId", sl.warehouse_id as "warehouseId", ${SKU_LABEL} as label, w.name as warehouse,
           sl.on_hand as "onHand", sl.held, sl.available, sl.awaiting_inspection as "awaitingInspection"
         from stock_levels sl join skus s on s.id = sl.sku_id ${SKU_JOINS} join warehouses w on w.id = sl.warehouse_id
-        order by label, w.id`,
+        order by p.brand, p.name, v.ram_gb, v.storage_gb, s.colour, w.id`,
   );
 }
 

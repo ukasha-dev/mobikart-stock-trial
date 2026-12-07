@@ -1,8 +1,591 @@
-body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 1100px; padding: 1rem; }
-table { border-collapse: collapse; width: 100%; }
-th, td { border: 1px solid #ccc; padding: 0.3rem 0.5rem; text-align: left; }
-nav a { margin-right: 1rem; }
-.error { color: #b00020; }
-.ok { color: #1b5e20; }
-form.inline { display: inline; }
-label { display: block; margin: 0.4rem 0; }
+/* MobiKart stock: one plain stylesheet, no framework. */
+
+:root {
+  --page: #f2f4f3;
+  --panel: #ffffff;
+  --ink: #1e2622;
+  --muted: #5d6963;
+  --faint: #a3ada8;
+  --line: #d9dfdc;
+  --accent: #0e6b57;
+  --accent-dark: #0a5243;
+  --accent-soft: #e3f1ec;
+  --danger: #b3261e;
+  --danger-soft: #fbeceb;
+  --radius: 5px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+a:hover {
+  color: var(--accent-dark);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+h1 {
+  font-size: 1.6rem;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.35rem;
+}
+h2 {
+  font-size: 1.1rem;
+  font-weight: 650;
+  margin: 2rem 0 0.6rem;
+}
+p {
+  margin: 0 0 1rem;
+  max-width: 70ch;
+}
+
+.intro {
+  color: var(--muted);
+}
+
+/* ---------- top bar ---------- */
+
+.topbar {
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0.6rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  flex-wrap: wrap;
+}
+.brand {
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand span {
+  color: var(--accent);
+}
+.nav {
+  display: flex;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+}
+.nav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.2rem 0;
+  border-bottom: 2px solid transparent;
+}
+.nav a:hover {
+  color: var(--ink);
+}
+.nav a[aria-current="page"] {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+.acting-as {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.acting-as select {
+  width: auto;
+}
+
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 4rem;
+}
+.page-narrow {
+  max-width: 640px;
+}
+.back {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+}
+
+/* ---------- forms ---------- */
+
+label {
+  display: block;
+  font-weight: 550;
+  margin-bottom: 0.25rem;
+}
+.field {
+  margin-bottom: 1rem;
+}
+.hint {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+input[type="text"],
+input[type="number"],
+input[type="search"],
+input[type="tel"],
+input:not([type]),
+select {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #bcc5c1;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+input:focus,
+select:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* The scan field: where staff type or scan an IMEI. Wide-spaced digits are easier to check by eye. */
+.scan-input {
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  padding: 0.55rem 0.7rem;
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1.25rem;
+}
+legend {
+  padding: 0;
+  font-weight: 550;
+  margin-bottom: 0.4rem;
+}
+
+.form-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  max-width: 34rem;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1rem;
+}
+
+/* ---------- buttons ---------- */
+
+button,
+.button {
+  display: inline-block;
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--radius);
+  border: 1px solid #bcc5c1;
+  background: var(--panel);
+  cursor: pointer;
+  font-weight: 550;
+  text-decoration: none;
+  color: var(--ink);
+}
+button:hover {
+  border-color: var(--muted);
+}
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+button.primary:hover {
+  background: var(--accent-dark);
+}
+button.danger {
+  color: var(--danger);
+  border-color: #e3b5b2;
+}
+button.danger:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.small-button {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* ---------- messages ---------- */
+
+.flash {
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius);
+  border-left: 4px solid;
+  margin: 0 0 1.25rem;
+  max-width: 70ch;
+}
+.flash-ok {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.flash-error {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: #7a1712;
+}
+
+/* ---------- tables ---------- */
+
+.table-wrap {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #e8ecea;
+  vertical-align: middle;
+}
+th {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: #f8f9f8;
+  white-space: nowrap;
+}
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+tbody tr:hover {
+  background: #fafbfa;
+}
+.num {
+  text-align: right;
+}
+/* A zero is not news: grey it so real stock stands out. */
+.zero {
+  color: var(--faint);
+}
+.strong {
+  font-weight: 650;
+}
+.empty {
+  color: var(--muted);
+  padding: 1.5rem 0.75rem;
+}
+.when {
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+/* ---------- IMEI: shown as model code / serial / check digit ---------- */
+
+.imei {
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.imei span + span {
+  margin-left: 0.3em;
+}
+.imei .check {
+  color: var(--muted);
+}
+
+/* ---------- status badges: colour only where it means something ---------- */
+
+.badge {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 550;
+  white-space: nowrap;
+  background: #eceeed;
+  color: #46514c;
+}
+.badge-in_stock {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+.badge-placed,
+.badge-reserved,
+.badge-packed {
+  background: #fdf1d8;
+  color: #7a5200;
+}
+.badge-shipped {
+  background: #e3edf8;
+  color: #1d4f85;
+}
+.badge-returned {
+  background: #f1e6f3;
+  color: #6b2c74;
+}
+.badge-cancelled,
+.badge-returned_to_supplier {
+  background: #f4e7e6;
+  color: #8a2a24;
+}
+
+/* ---------- filters ---------- */
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+.segmented a {
+  padding: 0.35rem 0.8rem;
+  color: var(--muted);
+  text-decoration: none;
+  border-right: 1px solid var(--line);
+}
+.segmented a:last-child {
+  border-right: 0;
+}
+.segmented a[aria-current="true"] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.filters {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.filters select,
+.filters input {
+  width: auto;
+}
+.filters input {
+  min-width: 14rem;
+}
+.count {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+/* ---------- order screen ---------- */
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1.5rem;
+  margin: 0 0 1.5rem;
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+}
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.title-row h1 {
+  margin: 0;
+}
+.next-step {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  max-width: 40rem;
+}
+.next-step .scan-row {
+  display: flex;
+  gap: 0.6rem;
+}
+.next-step .scan-row input {
+  flex: 1;
+}
+.next-step .hint {
+  margin-top: 0.4rem;
+}
+.divider {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 1rem 0;
+}
+
+/* ---------- shop ---------- */
+
+.shop-header {
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.shop-header .topbar-inner {
+  max-width: 760px;
+}
+.shop-page {
+  max-width: 760px;
+}
+.staff-link {
+  margin-left: auto;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.product-list {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.product-list li + li {
+  border-top: 1px solid #e8ecea;
+}
+.product-list a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.product-list a:hover {
+  background: #fafbfa;
+}
+.product-list .name {
+  font-weight: 600;
+}
+.product-list .meta {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.product-list .sold-out {
+  color: var(--faint);
+}
+
+.options {
+  display: grid;
+  gap: 0.5rem;
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  font-weight: 400;
+  cursor: pointer;
+  margin: 0;
+}
+.option:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.option:has(input:disabled) {
+  cursor: not-allowed;
+  color: var(--faint);
+  background: transparent;
+}
+.option input {
+  accent-color: var(--accent);
+  margin: 0;
+}
+.option .stock {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--accent-dark);
+}
+.option:has(input:disabled) .stock {
+  color: var(--faint);
+}
+
+.confirmation {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin: 1.25rem 0;
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 640px) {
+  .acting-as {
+    margin-left: 0;
+    width: 100%;
+  }
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  .next-step .scan-row {
+    flex-direction: column;
+  }
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 0 0;
+  }
+  .facts dd {
+    margin-bottom: 0.5rem;
+  }
+}

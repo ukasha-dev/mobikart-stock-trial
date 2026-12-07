@@ -1,7 +1,17 @@
 /** Shows the ?ok= / ?error= message a server action redirected back with. */
 export function Flash({ ok, error }: { ok?: string; error?: string }) {
-  if (error) return <p className="error" role="alert">{error}</p>;
-  if (ok) return <p className="ok" role="status">{ok}</p>;
+  if (error)
+    return (
+      <p className="flash flash-error" role="alert">
+        {error}
+      </p>
+    );
+  if (ok)
+    return (
+      <p className="flash flash-ok" role="status">
+        {ok}
+      </p>
+    );
   return null;
 }
 
