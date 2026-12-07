@@ -168,7 +168,7 @@ bug-hunt/            Part 2
 | Drizzle | Prisma | Row locks (`FOR UPDATE SKIP LOCKED`), partial indexes and CHECKs are first-class; the SQL is visible, which matters when correctness lives in SQL. Migrations are plain SQL files. |
 | Triggers for audit and transition rules | App code only | "Must always hold": the database is the one place no path can bypass. |
 | Vitest + real Postgres | Mocks / PGlite | The rules are about locks, constraints and concurrency; only a real Postgres with a connection pool can test them. PGlite has a single connection, so it can't run a race. |
-| Plain HTML | Component library | Styling is out of scope. |
+| One plain CSS file, light styling | Tailwind / component library | Styling is out of scope, so no extra dependencies: just enough to make the screens easy to read (status badges, aligned numbers, IMEIs grouped as model code / serial / check digit). |
 
 ### Tests
 

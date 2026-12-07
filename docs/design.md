@@ -21,7 +21,7 @@ the rules that must always hold; application code cannot forget them.
 | Validation | Zod | — |
 | Tests | Vitest against a real Postgres test database | Mocks / PGlite: cannot test locks or real concurrency |
 | CI | GitHub Actions with a Postgres service | — |
-| UI | Plain HTML, minimal CSS | Styling not needed |
+| UI | Plain HTML + one CSS file (light styling) | Styling not needed; no UI library to explain |
 
 ## Data model
 
