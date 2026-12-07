@@ -79,4 +79,22 @@ describe("order detail", () => {
       ["phone", "in_stock", STAFF],
     ]);
   });
+
+  it("after a swap at packing, shows both phones: the released one and the packed one", async () => {
+    // Two black phones: Karachi (id 1) and Lahore (id 2). Add a second Karachi phone (id 4) to swap in.
+    await receivePhone(db, STAFF, { skuId: f.black, warehouseId: f.karachi, imei1: makeImei(4), costPkr: 1 });
+    await receivePhone(db, STAFF, { skuId: f.black, warehouseId: f.karachi, imei1: makeImei(5), costPkr: 1 });
+    const { orderId, phoneId: held, warehouseId } = await placeOrder(db, "customer:A", { skuId: f.black, ...CUSTOMER });
+    expect(warehouseId).toBe(f.karachi);
+    const spare = held === 1 ? 4 : 1;
+    await packOrder(db, STAFF, orderId, makeImei(spare));
+    const d = await getOrderDetail(db, orderId);
+    expect(d!.history.map((h) => [h.entity, h.entityId, h.toStatus])).toEqual([
+      ["order", orderId, "placed"],
+      ["phone", held, "reserved"],
+      ["order", orderId, "packed"],
+      ["phone", held, "in_stock"],
+      ["phone", spare, "packed"],
+    ]);
+  });
 });

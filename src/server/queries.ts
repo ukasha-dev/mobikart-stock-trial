@@ -127,13 +127,12 @@ const HISTORY_SELECT = sql`select id, entity, entity_id as "entityId", from_stat
 export async function getOrderDetail(db: Db, id: number) {
   const [order] = await run<OrderRow & { customerPhone: string; phoneId: number; imei2: string | null }>(db, sql`${ORDER_SELECT} where o.id = ${id}`);
   if (!order) return null;
-  // The order's own events, plus its phone's events from the moment the order was placed.
+  // The order's own events, plus every phone change made for this order (tagged "order #N" by the services),
+  // including a phone released when packing swapped in another.
   const history = await run<HistoryRow>(
     db,
     sql`${HISTORY_SELECT}
-        where (entity = 'order' and entity_id = ${id})
-           or (entity = 'phone' and entity_id = ${order.phoneId}
-               and id > (select min(id) from status_events where entity = 'order' and entity_id = ${id}))
+        where (entity = 'order' and entity_id = ${id}) or (entity = 'phone' and note = ${`order #${id}`})
         order by id`,
   );
   return { ...order, history };

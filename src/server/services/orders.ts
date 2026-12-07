@@ -40,6 +40,7 @@ export async function placeOrder(
         .insert(orders)
         .values({ ...input, warehouseId, phoneId: phone.id })
         .returning({ id: orders.id });
+      await tagWithOrder(tx, order!.id);
       await setPhoneStatus(tx, phone.id, "in_stock", "reserved");
       return { orderId: order!.id, phoneId: phone.id, warehouseId };
     }
@@ -57,6 +58,7 @@ export async function packOrder(db: Db, actor: string, orderId: number, rawImei:
     // Lock order first, then phones: every path takes locks in this order, so they cannot deadlock.
     const order = await lockOrder(tx, orderId);
     assertMove(order.status, "packed");
+    await tagWithOrder(tx, orderId);
 
     const [found] = await tx
       .select({ id: phones.id, skuId: phones.skuId, warehouseId: phones.warehouseId, status: phones.status })
@@ -99,6 +101,7 @@ export async function moveOrder(db: Db, actor: string, orderId: number, to: Orde
   await withActor(db, actor, async (tx) => {
     const order = await lockOrder(tx, orderId);
     assertMove(order.status, to);
+    await tagWithOrder(tx, orderId);
     const phoneMove = PHONE_MOVE[`${order.status}>${to}`];
     if (!phoneMove) throw new DomainError("invalid_transition", `Use packing to move an order to ${to}`);
     // Order first, then the phone, so the history reads cause then effect.
@@ -117,6 +120,11 @@ export async function inspectReturnedPhone(db: Db, actor: string, phoneId: numbe
       .returning({ id: phones.id });
     if (!updated.length) throw new DomainError("invalid_transition", "Only a returned phone waiting for inspection can be put back in stock or sent to the supplier");
   });
+}
+
+/** Tags the history rows written from here on in this transaction, so an order's page can show its phones' changes. */
+async function tagWithOrder(tx: Tx, orderId: number) {
+  await tx.execute(sql`select set_config('app.note', ${`order #${orderId}`}, true)`);
 }
 
 async function lockOrder(tx: Tx, orderId: number) {
