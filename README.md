@@ -4,7 +4,7 @@ Trial task: a small stock and order system for phones tracked by IMEI across two
 
 Stack: TypeScript, Next.js 16 (App Router), PostgreSQL 17 in Docker, Drizzle ORM, Vitest.
 
-Time spent: about 2 hours with AI help. Roughly 1 hour planning and building, and 1 hour testing (automated tests, plus testing the pages in a browser with Playwright).
+Time spent: about 2 hours with AI help. Roughly 1 hour planning and building, and 1 hour testing (automated tests, plus testing the pages in a browser with Playwright and by hand).
 
 ## Running it
 
@@ -86,7 +86,7 @@ Order statuses follow the table in the brief exactly.
 - Login and roles. Anyone can open `/admin`.
 - Held phones never expire. A real shop would cancel unpaid orders after some time.
 - No stock transfers between warehouses.
-- The pages were tested in a browser with Playwright (placing an order, packing with a wrong and a right IMEI, restocking a return, receiving a duplicate IMEI), but those checks aren't saved as a test suite in the repo yet.
+- The pages were tested in a browser, with Playwright and by hand (placing an order, packing with a wrong and a right IMEI, restocking a return, receiving a duplicate IMEI), but those checks aren't saved as a test suite in the repo yet.
 - At very large scale, counting rows on every page load would get slow. I'd then keep a counter updated in the same transaction as the phone change, with a nightly check against the phone rows.
 
 ## Use of AI
