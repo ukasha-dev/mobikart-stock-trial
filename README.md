@@ -4,7 +4,7 @@ Trial task: a small stock and order system for phones tracked by IMEI across two
 
 Stack: TypeScript, Next.js 16 (App Router), PostgreSQL 17 in Docker, Drizzle ORM, Vitest.
 
-Time spent: _fill in_ hours.
+Time spent: about 2 hours with AI help. Roughly 1 hour planning and building, and 1 hour testing (automated tests, plus checking the pages by hand in a browser).
 
 ## Running it
 
