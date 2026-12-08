@@ -95,7 +95,6 @@ I used Claude Code (in VS Code) to compare tech choices against the brief, write
 
 One example where it got something wrong: it wrote on the receive page that the form keeps your product and warehouse selection between scans. It didn't, because the page reloads after each submit and the dropdowns reset. I noticed while testing the page in the browser, and fixed it by passing the selections back in the URL.
 
-Chat log: _attach export_.
 
 ## Part 2
 
